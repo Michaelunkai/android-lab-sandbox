@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <title>Android Lab | Safe pre-device testing</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-lockup">
+          <div class="brand-mark">AL</div>
+          <div>
+            <div class="brand-name">Android Lab</div>
+            <div class="brand-subtitle">Pre-device workspace</div>
+          </div>
+        </div>
+
+        <div class="workspace-picker">
+          <div class="eyebrow">Workspace</div>
+          <button class="workspace-button" id="workspaceButton" type="button">
+            <span class="workspace-avatar">A</span>
+            <span class="workspace-copy">
+              <strong>Aster Notes</strong>
+              <small>com.aster.notes</small>
+            </span>
+            <span class="chevron">v</span>
+          </button>
+        </div>
+
+        <nav class="side-nav" aria-label="Primary navigation">
+          <button class="nav-item active" data-nav="lab" type="button">
+            <span class="nav-icon">+</span>
+            <span>Lab</span>
+            <span class="nav-status">LIVE</span>
+          </button>
+          <button class="nav-item" data-nav="scenarios" type="button">
+            <span class="nav-icon">[]</span>
+            <span>Scenarios</span>
+          </button>
+          <button class="nav-item" data-nav="artifacts" type="button">
+            <span class="nav-icon">--</span>
+            <span>Artifacts</span>
+            <span class="nav-count">4</span>
+          </button>
+          <button class="nav-item" data-nav="settings" type="button">
+            <span class="nav-icon">::</span>
+            <span>Settings</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="recent-heading">
+          <span class="eyebrow">Recent runs</span>
+          <button class="icon-button small" title="Refresh runs" type="button" id="refreshRuns">↻</button>
+        </div>
+        <div class="run-list" id="runList">
+          <button class="run-item selected" type="button" data-run="install">
+            <span class="run-dot success"></span>
+            <span class="run-copy">
+              <strong>Install verification</strong>
+              <small>just now · 14 checks</small>
+            </span>
+            <span class="run-arrow">›</span>
+          </button>
+          <button class="run-item" type="button" data-run="cold-start">
+            <span class="run-dot success"></span>
+            <span class="run-copy">
+              <strong>Cold start smoke</strong>
+              <small>8 min ago · 8 checks</small>
+            </span>
+            <span class="run-arrow">›</span>
+          </button>
+          <button class="run-item" type="button" data-run="permissions">
+            <span class="run-dot warning"></span>
+            <span class="run-copy">
+              <strong>Permission matrix</strong>
+              <small>yesterday · 1 warning</small>
+            </span>
+            <span class="run-arrow">›</span>
+          </button>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="agent-ready">
+            <span class="pulse-dot"></span>
+            <span>
+              <strong>Agent bridge ready</strong>
+              <small>Local session · no device access</small>
+            </span>
+          </div>
+          <button class="profile-button" type="button">
+            <span class="profile-avatar">M</span>
+            <span class="profile-copy">
+              <strong>Michael</strong>
+              <small>Owner</small>
+            </span>
+            <span class="chevron">v</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="breadcrumbs">
+            <span>Workspaces</span>
+            <span class="crumb-separator">/</span>
+            <strong>Aster Notes</strong>
+            <span class="status-chip"><span class="pulse-dot"></span> Sandbox active</span>
+          </div>
+          <div class="topbar-actions">
+            <button class="text-button" type="button" id="shareSession"><span>↗</span> Share session</button>
+            <button class="icon-button" title="Open command palette" type="button" id="openPalette">⌘K</button>
+            <button class="avatar-button" title="Account menu" type="button">M</button>
+          </div>
+        </header>
+
+        <section class="content">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow accent">SAFE TEST SURFACE</div>
+              <h1>Android lab</h1>
+              <p>Rehearse builds, installs, app flows, permissions, and agent checks before a real device ever enters the loop.</p>
+            </div>
+            <div class="heading-actions">
+              <button class="secondary-button" id="resetLab" type="button"><span>↻</span> Reset lab</button>
+              <button class="primary-button" id="runChecks" type="button"><span>▶</span> Run checks</button>
+            </div>
+          </div>
+
+          <div class="lab-grid">
+            <section class="control-column" aria-label="Lab controls">
+              <div class="panel control-panel">
+                <div class="panel-tabs" role="tablist" aria-label="Lab controls">
+                  <button class="panel-tab active" type="button" data-panel-tab="scenario">Scenario</button>
+                  <button class="panel-tab" type="button" data-panel-tab="build">Build</button>
+                  <button class="panel-tab" type="button" data-panel-tab="device">Device</button>
+                </div>
+
+                <div class="panel-tab-content active" data-panel-content="scenario">
+                  <div class="section-heading">
+                    <div>
+                      <div class="eyebrow">Current scenario</div>
+                      <h2>Install verification</h2>
+                    </div>
+                    <span class="small-status success">READY</span>
+                  </div>
+                  <div class="scenario-card">
+                    <div class="scenario-icon">AV</div>
+                    <div>
+                      <strong>Validate a clean install</strong>
+                      <p>Build the debug APK, install it into the sandbox, launch the app, and assert its first-run state.</p>
+                    </div>
+                  </div>
+                  <div class="field-group">
+                    <label for="packageName">Application package</label>
+                    <div class="input-with-status">
+                      <input id="packageName" value="com.aster.notes" spellcheck="false" />
+                      <span class="field-valid">OK</span>
+                    </div>
+                  </div>
+                  <div class="field-group">
+                    <label for="entryActivity">Launch activity</label>
+                    <div class="input-with-status">
+                      <input id="entryActivity" value=".MainActivity" spellcheck="false" />
+                      <span class="field-valid">OK</span>
+                    </div>
+                  </div>
+                  <div class="scenario-checks">
+                    <label class="check-row">
+                      <input type="checkbox" checked />
+                      <span class="fake-check"></span>
+                      <span>Clear app data before install</span>
+                    </label>
+                    <label class="check-row">
+                      <input type="checkbox" checked />
+                      <span class="fake-check"></span>
+                      <span>Capture screenshot on failure</span>
+                    </label>
+                    <label class="check-row">
+                      <input type="checkbox" />
+                      <span class="fake-check"></span>
+                      <span>Allow network requests</span>
+                    </label>
+                  </div>
+                  <button class="wide-secondary-button" type="button" id="loadScenario"><span>+</span> Load a different scenario</button>
+                </div>
+
+                <div class="panel-tab-content" data-panel-content="build">
+                  <div class="section-heading">
+                    <div>
+                      <div class="eyebrow">Build target</div>
+                      <h2>Debug APK</h2>
+                    </div>
+                    <span class="small-status success" id="buildState">PASSED</span>
+                  </div>
+                  <div class="build-target">
+                    <div>
+                      <strong>app-debug.apk</strong>
+                      <span>Android 14 · arm64-v8a</span>
+                    </div>
+                    <span class="build-size">8.4 MB</span>
+                  </div>
+                  <div class="build-progress-wrap">
+                    <div class="progress-label"><span>Last build</span><strong id="buildProgressLabel">100%</strong></div>
+                    <div class="progress-track"><span class="progress-fill" id="buildProgressFill" style="width: 100%"></span></div>
+                  </div>
+                  <div class="build-steps" id="buildSteps">
+                    <div class="build-step done"><span>✓</span><span>Resolve dependencies</span><small>0.8s</small></div>
+                    <div class="build-step done"><span>✓</span><span>Compile Kotlin</span><small>2.1s</small></div>
+                    <div class="build-step done"><span>✓</span><span>Package resources</span><small>1.4s</small></div>
+                    <div class="build-step done"><span>✓</span><span>Assemble debug APK</span><small>0.6s</small></div>
+                  </div>
+                  <button class="wide-secondary-button" type="button" id="buildApk"><span>▶</span> Build APK again</button>
+                </div>
+
+                <div class="panel-tab-content" data-panel-content="device">
+                  <div class="section-heading">
+                    <div>
+                      <div class="eyebrow">Virtual hardware</div>
+                      <h2>Samsung SM-S938B · API 36</h2>
+                    </div>
+                    <span class="small-status success">AADB MATCHED</span>
+                  </div>
+                  <div class="device-profile">
+                    <div class="device-profile-icon">S9</div>
+                    <div>
+                      <strong>Samsung SM-S938B</strong>
+                      <span>Android 16 · 1080 x 2340 · 450 dpi</span>
+                    </div>
+                    <button class="icon-button small" title="Change virtual device" type="button" id="changeDevice">›</button>
+                  </div>
+                  <div class="toggle-list">
+                    <label class="toggle-row"><span><strong>Network access</strong><small>Wi-Fi + cellular simulation</small></span><input type="checkbox" id="networkToggle" checked /><span class="toggle"></span></label>
+                    <label class="toggle-row"><span><strong>Dark mode</strong><small>System theme override</small></span><input type="checkbox" id="darkToggle" /><span class="toggle"></span></label>
+                    <label class="toggle-row"><span><strong>Biometrics</strong><small>Face unlock sensor</small></span><input type="checkbox" id="biometricToggle" /><span class="toggle"></span></label>
+                    <label class="toggle-row"><span><strong>Location</strong><small>Mock route at 37.78, -122.41</small></span><input type="checkbox" id="locationToggle" checked /><span class="toggle"></span></label>
+                  </div>
+                  <div class="capability-heading">
+                    <span class="eyebrow">Bridge capabilities</span>
+                    <span class="capability-source"><span class="pulse-dot"></span> AADB profile</span>
+                  </div>
+                  <div class="capability-grid" aria-label="Detected device capabilities">
+                    <span>Fingerprint + face</span>
+                    <span>Camera + RAW</span>
+                    <span>NFC / eSE / HCE</span>
+                    <span>UWB + Bluetooth LE</span>
+                    <span>GPS + mock routes</span>
+                    <span>Gyro + barometer</span>
+                    <span>eSIM + telephony</span>
+                    <span>Vulkan + Wi-Fi RTT</span>
+                  </div>
+                  <div class="device-footer-row"><span>Battery</span><strong id="batteryValue">82%</strong><span class="battery-bar"><span style="width: 82%"></span></span></div>
+                </div>
+              </div>
+
+              <div class="panel file-panel">
+                <div class="panel-title-row">
+                  <div>
+                    <div class="eyebrow">Project surface</div>
+                    <h2>Files in scope</h2>
+                  </div>
+                  <button class="icon-button small" title="Refresh project files" type="button" id="refreshFiles">↻</button>
+                </div>
+                <div class="file-tree">
+                  <button class="file-row folder open" type="button"><span class="tree-caret">v</span><span class="file-icon folder-icon">□</span><span>app</span></button>
+                  <button class="file-row nested" type="button"><span class="tree-indent"></span><span class="file-icon kotlin-icon">K</span><span>MainActivity.kt</span><span class="file-meta">edited</span></button>
+                  <button class="file-row nested" type="button"><span class="tree-indent"></span><span class="file-icon xml-icon">X</span><span>AndroidManifest.xml</span></button>
+                  <button class="file-row nested" type="button"><span class="tree-indent"></span><span class="file-icon json-icon">{}</span><span>build.gradle.kts</span></button>
+                  <button class="file-row folder" type="button"><span class="tree-caret">›</span><span class="file-icon folder-icon">□</span><span>test</span></button>
+                  <button class="file-row" type="button"><span class="tree-caret"></span><span class="file-icon text-icon">T</span><span>settings.gradle.kts</span></button>
+                </div>
+                <div class="file-panel-footer"><span>Last synced 18 seconds ago</span><span class="sync-dot"></span></div>
+              </div>
+            </section>
+
+            <section class="device-column" aria-label="Virtual Android device">
+              <div class="device-toolbar">
+                <div class="device-toolbar-title"><span class="live-dot"></span><strong>Samsung SM-S938B virtual device</strong><span>Android 16 · API 36</span></div>
+                <div class="device-toolbar-actions">
+                  <button class="icon-button small" title="Rotate device" type="button" id="rotateDevice">↻</button>
+                  <button class="icon-button small" title="Take screenshot" type="button" id="takeScreenshot">▣</button>
+                  <button class="icon-button small" title="Focus device fullscreen" type="button" id="toggleFullScreen">⛶</button>
+                  <button class="icon-button small" title="More device actions" type="button">•••</button>
+                </div>
+              </div>
+              <div class="device-stage">
+                <div class="device-shadow"></div>
+                <div class="phone" id="phone">
+                  <div class="phone-speaker"></div>
+                  <div class="phone-screen" id="phoneScreen">
+                    <div class="status-bar" id="statusBar" title="Open notifications and quick settings">
+                      <span>9:41</span>
+                      <span class="status-icons"><span id="networkStateIcon">⌁</span><span>▮▮▮</span><span>▰</span></span>
+                    </div>
+                    <div class="app-surface screen-layer active" id="appSurface">
+                      <div class="app-topline">
+                        <span class="app-logo">a</span>
+                        <span class="app-title">Aster Notes</span>
+                        <button class="app-menu" type="button" aria-label="Open app menu" id="appMenu">•••</button>
+                      </div>
+                      <div class="greeting">Good morning, Michael</div>
+                      <div class="app-summary">You have <strong>3 notes</strong> waiting for you.</div>
+                      <div class="note-card pinned">
+                        <div class="note-card-head"><span class="note-tag">PINNED</span><span>8:32 AM</span></div>
+                        <strong>Launch checklist</strong>
+                        <p>Confirm install, open flow, and first-run permissions.</p>
+                        <div class="note-progress"><span style="width: 68%"></span></div>
+                        <div class="note-card-foot"><span>2 of 3 complete</span><button type="button" id="completeNote">Mark done</button></div>
+                      </div>
+                      <div class="section-label">Recent notes</div>
+                      <div class="compact-note"><span class="compact-note-icon blue">Q</span><span><strong>QA handoff</strong><small>Updated 14 min ago</small></span><span class="compact-arrow">›</span></div>
+                      <div class="compact-note"><span class="compact-note-icon coral">R</span><span><strong>Release ideas</strong><small>Updated yesterday</small></span><span class="compact-arrow">›</span></div>
+                      <button class="add-note-button" type="button" id="addNote"><span>+</span> New note</button>
+                      <div class="gesture-bar" id="gestureBar" title="Swipe home"></div>
+                    </div>
+                    <div class="launcher-surface screen-layer" id="launcherSurface" aria-hidden="true">
+                      <div class="launcher-status"><span>9:41</span><span>▮▮▮ &nbsp; ▰</span></div>
+                      <div class="launcher-header">
+                        <div>
+                          <span class="launcher-eyebrow">Samsung home</span>
+                          <strong>Tuesday, July 15</strong>
+                        </div>
+                        <button class="launcher-weather" type="button" id="launcherWeather">24° <small>Clear</small></button>
+                      </div>
+                      <div class="launcher-grid">
+                        <button class="launcher-app" type="button" data-launch-app="notes"><span class="launcher-icon blue">a</span><small>Aster Notes</small></button>
+                        <button class="launcher-app" type="button" data-launch-app="settings"><span class="launcher-icon slate">⚙</span><small>Settings</small></button>
+                        <button class="launcher-app" type="button" data-launch-app="browser"><span class="launcher-icon teal">◎</span><small>Browser</small></button>
+                        <button class="launcher-app" type="button" data-launch-app="gallery"><span class="launcher-icon coral">▣</span><small>Gallery</small></button>
+                        <button class="launcher-app" type="button" data-launch-app="phone"><span class="launcher-icon green">⌕</span><small>Phone</small></button>
+                        <button class="launcher-app" type="button" data-launch-app="messages"><span class="launcher-icon purple">▰</span><small>Messages</small></button>
+                      </div>
+                      <div class="launcher-dock">
+                        <button type="button" data-launch-app="phone"><span>⌕</span></button>
+                        <button type="button" data-launch-app="browser"><span>◎</span></button>
+                        <button type="button" data-launch-app="notes"><span>a</span></button>
+                        <button type="button" id="openAllApps"><span>•••</span></button>
+                      </div>
+                      <div class="gesture-bar launcher-gesture"></div>
+                    </div>
+                    <div class="settings-surface screen-layer" id="settingsSurface" aria-hidden="true">
+                      <div class="system-app-header"><button type="button" class="system-back" id="settingsBack">‹</button><strong>Settings</strong><span>⌕</span></div>
+                      <div class="settings-heading">Connected device</div>
+                      <div class="settings-card"><span class="settings-avatar">S</span><span><strong>Samsung SM-S938B</strong><small>Android 16 · API 36</small></span><span class="settings-chevron">›</span></div>
+                      <div class="settings-heading">Controls</div>
+                      <button class="settings-row" type="button" id="settingsNetwork"><span class="settings-row-icon blue">⌁</span><span><strong>Network and internet</strong><small>Wi-Fi + cellular simulation</small></span><span class="settings-chevron">›</span></button>
+                      <button class="settings-row" type="button" id="settingsDisplay"><span class="settings-row-icon purple">◐</span><span><strong>Display</strong><small>Theme, brightness, rotation</small></span><span class="settings-chevron">›</span></button>
+                      <button class="settings-row" type="button" id="settingsBiometrics"><span class="settings-row-icon green">●</span><span><strong>Security and biometrics</strong><small>Fingerprint + face sensors</small></span><span class="settings-chevron">›</span></button>
+                      <button class="settings-row" type="button" id="settingsLocation"><span class="settings-row-icon coral">⌖</span><span><strong>Location</strong><small>Mock route and sensor state</small></span><span class="settings-chevron">›</span></button>
+                      <div class="gesture-bar settings-gesture"></div>
+                    </div>
+                    <div class="recents-surface screen-layer" id="recentsSurface" aria-hidden="true">
+                      <div class="recents-header"><span>Recent apps</span><button type="button" id="clearRecents">Clear all</button></div>
+                      <div class="task-card">
+                        <div class="task-card-top"><span class="launcher-icon blue">a</span><strong>Aster Notes</strong><span>⋮</span></div>
+                        <div class="task-preview"><strong>Good morning, Michael</strong><small>3 notes waiting for you</small><span class="task-progress"></span></div>
+                        <button type="button" id="resumeNotes">Resume app</button>
+                      </div>
+                      <div class="task-card secondary-task"><div class="task-card-top"><span class="launcher-icon slate">⚙</span><strong>Settings</strong><span>⋮</span></div><div class="task-preview"><strong>Connected device</strong><small>Samsung SM-S938B</small></div></div>
+                      <div class="gesture-bar recents-gesture"></div>
+                    </div>
+                    <div class="shade-surface screen-layer" id="shadeSurface" aria-hidden="true">
+                      <div class="shade-handle"></div>
+                      <div class="shade-topline"><span>9:41</span><strong>Tuesday, July 15</strong><button type="button" id="closeShade">×</button></div>
+                      <div class="quick-tile-grid">
+                        <button class="quick-tile active" type="button" id="shadeNetwork"><span>⌁</span><small>Wi-Fi</small></button>
+                        <button class="quick-tile" type="button" id="shadeBluetooth"><span>ᛒ</span><small>Bluetooth</small></button>
+                        <button class="quick-tile" type="button" id="shadeFlashlight"><span>◒</span><small>Flashlight</small></button>
+                        <button class="quick-tile" type="button" id="shadeRotation"><span>⟳</span><small>Auto rotate</small></button>
+                      </div>
+                      <div class="brightness-row"><span>☼</span><span class="brightness-track"><span></span></span><span>☀</span></div>
+                      <div class="shade-notification"><span class="launcher-icon blue">a</span><span><strong>Aster Notes</strong><small>Install verification passed</small></span><span>now</span></div>
+                      <div class="shade-notification"><span class="launcher-icon green">✓</span><span><strong>Android Lab</strong><small>AADB profile connected</small></span><span>now</span></div>
+                    </div>
+                    <div class="menu-surface screen-layer" id="menuSurface" aria-hidden="true">
+                      <div class="app-menu-card">
+                        <strong>Aster Notes</strong>
+                        <button type="button" id="menuNewNote">New note</button>
+                        <button type="button" id="menuComplete">Complete current note</button>
+                        <button type="button" id="menuClose">Close menu</button>
+                      </div>
+                    </div>
+                    <div class="toast" id="deviceToast" role="status">App launched in sandbox</div>
+                  </div>
+                </div>
+              <div class="stage-label"><span class="stage-connection"></span> Screen mirrored from AADB-matched sandbox</div>
+              </div>
+              <div class="device-controls">
+                <button class="device-control" type="button" id="deviceBack" title="Back"><span>‹</span><small>Back</small></button>
+                <button class="device-control" type="button" id="deviceHome" title="Home"><span>○</span><small>Home</small></button>
+                <button class="device-control" type="button" id="deviceRecents" title="Recents"><span>□</span><small>Recents</small></button>
+                <span class="control-divider"></span>
+                <button class="device-control" type="button" id="devicePower" title="Power"><span>⏻</span><small>Power</small></button>
+                <button class="device-control" type="button" id="deviceVolume" title="Volume"><span>+−</span><small>Volume</small></button>
+              </div>
+            </section>
+
+            <section class="inspector-column" aria-label="Run inspector">
+              <div class="panel run-panel">
+                <div class="panel-title-row">
+                  <div>
+                    <div class="eyebrow">Run inspector</div>
+                    <h2>Install verification</h2>
+                  </div>
+                  <span class="small-status success" id="runStatus">PASSED</span>
+                </div>
+                <div class="run-metrics">
+                  <div><strong id="checkCount">14</strong><span>checks</span></div>
+                  <div><strong id="runDuration">18.4s</strong><span>duration</span></div>
+                  <div><strong>0</strong><span>failures</span></div>
+                </div>
+                <div class="assertion-list" id="assertionList">
+                  <div class="assertion passed"><span>✓</span><span><strong>APK built successfully</strong><small>app-debug.apk · 8.4 MB</small></span><small>0.6s</small></div>
+                  <div class="assertion passed"><span>✓</span><span><strong>Package installed</strong><small>com.aster.notes</small></span><small>1.2s</small></div>
+                  <div class="assertion passed"><span>✓</span><span><strong>Launch activity resolved</strong><small>.MainActivity</small></span><small>0.4s</small></div>
+                  <div class="assertion passed"><span>✓</span><span><strong>First-run UI visible</strong><small>Text: "Good morning, Michael"</small></span><small>0.8s</small></div>
+                  <div class="assertion passed"><span>✓</span><span><strong>Screenshot captured</strong><small>artifacts/install-001.png</small></span><small>0.2s</small></div>
+                </div>
+                <button class="wide-secondary-button" type="button" id="viewAssertions"><span>→</span> View all assertions</button>
+              </div>
+
+              <div class="panel console-panel">
+                <div class="panel-title-row">
+                  <div>
+                    <div class="eyebrow">Agent console</div>
+                    <h2>Command stream</h2>
+                  </div>
+                  <span class="console-state"><span class="pulse-dot"></span> listening</span>
+                </div>
+                <div class="console-output" id="consoleOutput" aria-live="polite">
+                  <div class="console-line"><span class="console-time">09:41:04</span><span class="console-kind info">INFO</span><span>Sandbox session connected</span></div>
+                  <div class="console-line"><span class="console-time">09:41:05</span><span class="console-kind command">CMD</span><span>install --clear-data app-debug.apk</span></div>
+                  <div class="console-line"><span class="console-time">09:41:06</span><span class="console-kind success">OK</span><span>Package installed and launched</span></div>
+                  <div class="console-line"><span class="console-time">09:41:08</span><span class="console-kind assert">TEST</span><span>assertText("Good morning, Michael")</span></div>
+                  <div class="console-line"><span class="console-time">09:41:08</span><span class="console-kind success">PASS</span><span>Text found in viewport</span></div>
+                </div>
+                <div class="quick-commands">
+                  <button type="button" data-command="build">build</button>
+                  <button type="button" data-command="install">install</button>
+                  <button type="button" data-command="screenshot">screenshot</button>
+                  <button type="button" data-command="assert">assert text</button>
+                </div>
+                <form class="command-form" id="commandForm">
+                  <span class="prompt">›</span>
+                  <input id="commandInput" placeholder="Type a command, e.g. tap #add-note" autocomplete="off" />
+                  <button type="submit" title="Run command">↵</button>
+                </form>
+                <div class="console-hint"><span>Tip</span> Agents can drive this surface with plain commands or DOM selectors.</div>
+              </div>
+
+              <div class="panel artifact-panel">
+                <div class="panel-title-row">
+                  <div>
+                    <div class="eyebrow">Captured output</div>
+                    <h2>Artifacts</h2>
+                  </div>
+                  <span class="artifact-count">4 files</span>
+                </div>
+                <div class="artifact-row"><span class="artifact-type image-type">IMG</span><span><strong>install-001.png</strong><small>Screenshot · 142 KB</small></span><button class="icon-button small" title="Open artifact" type="button">›</button></div>
+                <div class="artifact-row"><span class="artifact-type apk-type">APK</span><span><strong>app-debug.apk</strong><small>Build output · 8.4 MB</small></span><button class="icon-button small" title="Open artifact" type="button">›</button></div>
+                <div class="artifact-row"><span class="artifact-type log-type">LOG</span><span><strong>install-run.log</strong><small>Console trace · 18 KB</small></span><button class="icon-button small" title="Open artifact" type="button">›</button></div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast-global" id="globalToast" role="status"></div>
+    <div class="command-palette hidden" id="commandPalette" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="palette-backdrop" id="paletteBackdrop"></div>
+      <div class="palette-card">
+        <div class="palette-heading"><span>Command palette</span><button class="icon-button small" id="closePalette" type="button">×</button></div>
+        <div class="palette-search"><span>⌕</span><input id="paletteInput" placeholder="Search lab actions" /></div>
+        <div class="palette-items">
+          <button type="button" data-palette-action="build"><span>▶</span><span><strong>Build APK</strong><small>Compile the current project</small></span><kbd>B</kbd></button>
+          <button type="button" data-palette-action="install"><span>↓</span><span><strong>Install to sandbox</strong><small>Reset, install, and launch</small></span><kbd>I</kbd></button>
+          <button type="button" data-palette-action="screenshot"><span>▣</span><span><strong>Capture screenshot</strong><small>Save the current viewport</small></span><kbd>S</kbd></button>
+          <button type="button" data-palette-action="reset"><span>↻</span><span><strong>Reset lab state</strong><small>Restore the clean device</small></span><kbd>R</kbd></button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
